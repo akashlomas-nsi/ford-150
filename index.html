@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Build Yours — F-150 Raptor R Configurator</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -25,11 +25,15 @@
       </div>
 
       <header class="ford-chrome">
+        <div class="ford-ns-brand">
+          <img src="/favicon.ico" alt="" width="22" height="22" />
+          <span>Net Solutions</span>
+        </div>
         <div class="ford-brand">
           <span class="ford-brand-mark">BUILD YOURS</span>
           <span class="ford-brand-model" id="ford-model-name">F-150 Raptor R</span>
         </div>
-        <button type="button" id="ford-share" class="ford-ghost-btn">Share</button>
+        <button type="button" id="ford-share" class="ford-ghost-btn ford-share-btn" hidden>Share</button>
       </header>
 
       <aside id="ford-panel" class="ford-panel collapsed" aria-label="Configure truck">
@@ -153,9 +157,11 @@
         </div>
       </div>
 
-      <p class="ford-disclaimer">
-        Unofficial playground demo — not affiliated with Ford Motor Company.
-      </p>
+      <footer class="ford-site-footer">
+        <p class="ford-disclaimer">
+          Unofficial playground demo — not affiliated with Ford Motor Company.
+        </p>
+      </footer>
 
       <button type="button" id="ford-mobile-panel-btn" class="ford-mobile-fab" aria-label="Open options">
         Options

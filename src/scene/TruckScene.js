@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { FOCUS_PRESETS } from '../data/config.js';
 import { loadTruck } from './TruckLoader.js';
 import { TruckMaterials } from './TruckMaterials.js';
@@ -24,14 +25,14 @@ export class TruckScene {
     });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMappingExposure = 1.35;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x141518);
-    this.scene.fog = new THREE.Fog(0x141518, 18, 48);
+    this.scene.fog = new THREE.Fog(0x141518, 22, 55);
 
     const { width: viewW, height: viewH } = this._viewSize();
     const preset = this.focusPresets.default;
@@ -50,6 +51,8 @@ export class TruckScene {
 
     this._keyLight = null;
     this._cabinLights = null;
+    this._envMap = null;
+    this._setupEnvironment();
     this._setupLights();
     this._setupGround();
 
@@ -58,11 +61,25 @@ export class TruckScene {
     window.addEventListener('resize', this.onResize);
   }
 
+  _setupEnvironment() {
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    pmrem.compileEquirectangularShader();
+    const room = new RoomEnvironment();
+    this._envMap = pmrem.fromScene(room).texture;
+    this.scene.environment = this._envMap;
+    room.dispose();
+    pmrem.dispose();
+  }
+
   _setupLights() {
-    const hemi = new THREE.HemisphereLight(0xe8e4dc, 0x2a2a2e, 0.5);
+    const ambient = new THREE.AmbientLight(0x2a2a30, 0.22);
+    this.scene.add(ambient);
+
+    const hemi = new THREE.HemisphereLight(0xe8e4dc, 0x2a2a2e, 0.65);
     this.scene.add(hemi);
 
-    const key = new THREE.DirectionalLight(0xfff0dd, 1.65);
+    // Front-left key — primary shadow caster
+    const key = new THREE.DirectionalLight(0xfff0dd, 1.85);
     key.position.set(8, 12, 6);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
@@ -73,23 +90,32 @@ export class TruckScene {
     key.shadow.camera.top = 10;
     key.shadow.camera.bottom = -10;
     key.shadow.bias = -0.00025;
+    key.shadow.normalBias = 0.02;
+    key.shadow.radius = 4;
     this.scene.add(key);
     this._keyLight = key;
 
-    const rim = new THREE.DirectionalLight(0xa8c4e8, 0.6);
-    rim.position.set(-6, 5, -8);
+    // Front-right fill
+    const fill = new THREE.DirectionalLight(0xffe8d0, 0.7);
+    fill.position.set(-5, 6, 5);
+    this.scene.add(fill);
+
+    // Rear rim — silhouette outline
+    const rim = new THREE.DirectionalLight(0xa8c4e8, 0.85);
+    rim.position.set(-4, 4, -9);
     this.scene.add(rim);
 
-    const fill = new THREE.PointLight(0xffd8a0, 0.4, 28, 2);
-    fill.position.set(-3, 4, 4);
-    this.scene.add(fill);
+    // Soft top light for hood / roof catchlights
+    const top = new THREE.DirectionalLight(0xf5f0e8, 0.45);
+    top.position.set(0, 14, 0);
+    this.scene.add(top);
   }
 
   _setupGround() {
     this._ground = new THREE.Mesh(
       new THREE.CircleGeometry(14, 72),
       new THREE.MeshStandardMaterial({
-        color: 0x24262b,
+        color: 0x2c2e34,
         roughness: 0.92,
         metalness: 0.05,
       })
@@ -252,6 +278,11 @@ export class TruckScene {
     this.stop();
     window.removeEventListener('resize', this.onResize);
     this.controls.dispose();
+    if (this._envMap) {
+      this._envMap.dispose();
+      this._envMap = null;
+    }
+    this.scene.environment = null;
     this.renderer.dispose();
   }
 }

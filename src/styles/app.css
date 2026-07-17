@@ -116,7 +116,7 @@ body {
   z-index: 10;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
-  align-items: center;
+  align-items: start;
   gap: 16px;
   padding: 16px 20px;
   pointer-events: none;
@@ -124,6 +124,27 @@ body {
 
 .ford-chrome>* {
   pointer-events: auto;
+}
+
+.ford-ns-brand {
+  grid-column: 1;
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 1.35rem;
+  color: var(--ford-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.ford-ns-brand img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .ford-brand {
@@ -168,6 +189,10 @@ body {
 .ford-chrome>.ford-ghost-btn {
   grid-column: 3;
   justify-self: end;
+}
+
+.ford-share-btn[hidden] {
+  display: none !important;
 }
 
 .ford-ghost-btn:hover {
@@ -809,22 +834,28 @@ body {
   justify-content: flex-end;
 }
 
-.ford-disclaimer {
+.ford-site-footer {
   position: absolute;
-  bottom: 88px;
-  right: 20px;
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 5;
-  margin: 0;
-  max-width: 220px;
-  text-align: right;
-  font-size: 0.65rem;
-  line-height: 1.4;
-  color: rgba(154, 149, 140, 0.7);
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: 0 20px 12px;
   pointer-events: none;
 }
 
-#ford-app:has(.ford-price-bar.collapsed) .ford-disclaimer {
-  bottom: 72px;
+.ford-disclaimer {
+  margin: 0;
+  max-width: min(420px, 70vw);
+  text-align: left;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--ford-accent-hot);
+  pointer-events: none;
 }
 
 #ford-app:has(.ford-price-bar.collapsed) .ford-panel:not(.collapsed) {
@@ -899,8 +930,23 @@ body {
     bottom: 12px;
   }
 
+  .ford-ns-brand {
+    font-size: 0.75rem;
+    gap: 6px;
+  }
+
+  .ford-ns-brand img {
+    width: 18px;
+    height: 18px;
+  }
+
+  .ford-ns-brand span {
+    max-width: 72px;
+    line-height: 1.15;
+  }
+
   .ford-disclaimer {
-    display: none;
+    font-size: 0.68rem;
   }
 
   .ford-brand-mark {
