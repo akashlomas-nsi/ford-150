@@ -22,6 +22,9 @@ import {
   getTrimMode,
 } from '../data/config.js';
 
+/** localStorage key for v2 saved builds */
+export const DRAFT_STORAGE_KEY = 'ford150:draft:v2';
+
 /**
  * Configurator selection state with URL serialize / restore.
  */
@@ -286,5 +289,59 @@ export class ConfiguratorStore {
     const url = window.location.href;
     await navigator.clipboard.writeText(url);
     return url;
+  }
+
+  /** @param {string} [key] */
+  hasDraft(key = DRAFT_STORAGE_KEY) {
+    try {
+      return Boolean(localStorage.getItem(key));
+    } catch {
+      return false;
+    }
+  }
+
+  /** Persist current selections for later resume. @param {string} [key] */
+  saveDraft(key = DRAFT_STORAGE_KEY) {
+    const payload = JSON.stringify({
+      savedAt: Date.now(),
+      query: this.serialize(),
+    });
+    localStorage.setItem(key, payload);
+  }
+
+  /**
+   * Restore a previously saved draft into the store.
+   * @param {string} [key]
+   * @returns {boolean} whether a draft was loaded
+   */
+  loadDraft(key = DRAFT_STORAGE_KEY) {
+    let raw;
+    try {
+      raw = localStorage.getItem(key);
+    } catch {
+      return false;
+    }
+    if (!raw) return false;
+
+    let query = raw;
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.query === 'string') query = parsed.query;
+    } catch {
+      // Legacy: plain query string
+    }
+
+    this.restoreFromUrl(query.startsWith('?') ? query : `?${query}`);
+    this.applyToUrl();
+    return true;
+  }
+
+  /** Remove the saved draft. @param {string} [key] */
+  clearDraft(key = DRAFT_STORAGE_KEY) {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      /* ignore quota / private mode */
+    }
   }
 }

@@ -1,0 +1,6 @@
+{
+  "name": "@ford/configurator-v1",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module"
+}

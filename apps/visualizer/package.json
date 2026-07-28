@@ -1,0 +1,14 @@
+{
+  "name": "@ford/visualizer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/embed.js",
+  "exports": {
+    ".": "./src/embed.js",
+    "./embed": "./src/embed.js"
+  },
+  "dependencies": {
+    "@ford/visualizer-contract": "*"
+  }
+}

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>v2 MFE — F-150 Raptor R Configurator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="ford-app">
+      <div id="ford-visualizer-host" class="ford-visualizer-host" aria-label="3D visualizer"></div>
+
+      <div id="ford-loading" class="ford-loading" aria-live="polite">
+        <div class="ford-loading-inner">
+          <div class="ford-loading-mark">BUILD YOURS</div>
+          <p class="ford-loading-sub">F-150 Raptor R</p>
+          <div class="ford-loading-bar"><span id="ford-loading-fill"></span></div>
+        </div>
+      </div>
+
+      <header class="ford-chrome">
+        <div class="ford-ns-brand">
+          <img src="/favicon.ico" alt="" width="22" height="22" />
+          <span>Net Solutions</span>
+        </div>
+        <div class="ford-brand">
+          <span class="ford-brand-mark">BUILD YOURS</span>
+          <div class="ford-brand-row">
+            <span class="ford-brand-model" id="ford-model-name">F-150 Raptor R</span>
+            <span class="ford-version-badge" title="Platform + visualizer MFE">v2</span>
+          </div>
+        </div>
+        <div class="ford-chrome-actions">
+          <button type="button" id="ford-save" class="ford-ghost-btn" title="Save build for later">Save</button>
+          <button type="button" id="ford-resume" class="ford-ghost-btn" title="Resume saved build" disabled>Resume</button>
+          <button type="button" id="ford-clear-draft" class="ford-ghost-btn" title="Clear saved build" disabled>Clear</button>
+          <button type="button" id="ford-share" class="ford-ghost-btn ford-share-btn" hidden>Share</button>
+        </div>
+      </header>
+
+      <aside id="ford-panel" class="ford-panel collapsed" aria-label="Configure truck">
+        <div class="ford-panel-header">
+          <span class="ford-panel-header-label">Options</span>
+          <button
+            type="button"
+            id="ford-panel-collapse"
+            class="ford-icon-btn"
+            aria-label="Collapse options"
+            aria-expanded="false"
+            title="Collapse"
+          >
+            ‹
+          </button>
+        </div>
+        <div id="ford-panel-tabs" class="ford-panel-tabs" role="tablist" aria-label="Configurator sections"></div>
+
+        <div data-panel="paint" class="ford-panel-section">
+          <h2 class="ford-section-title">Paint</h2>
+          <div id="ford-color-strip" class="ford-color-strip" role="listbox" aria-label="Paint color"></div>
+          <h2 class="ford-section-title ford-section-spaced">Finish</h2>
+          <div id="ford-finish-strip" class="ford-finish-strip" role="listbox" aria-label="Paint finish"></div>
+        </div>
+
+        <div data-panel="wheels" class="ford-panel-section hidden">
+          <h2 class="ford-section-title">Brake calipers</h2>
+          <div id="ford-caliper-strip" class="ford-color-strip" role="listbox" aria-label="Caliper color"></div>
+          <h2 class="ford-section-title ford-section-spaced">Alloys</h2>
+          <div id="ford-rim-strip" class="ford-color-strip" role="listbox" aria-label="Rim color"></div>
+          <h2 class="ford-section-title ford-section-spaced">Tyres</h2>
+          <div id="ford-tire-strip" class="ford-color-strip" role="listbox" aria-label="Tyre shade"></div>
+        </div>
+
+        <div data-panel="trim" class="ford-panel-section hidden">
+          <h2 class="ford-section-title">Exterior trim</h2>
+          <div id="ford-trim-modes" class="ford-finish-strip" role="listbox" aria-label="Trim mode"></div>
+          <h2 class="ford-section-title ford-section-spaced">Carbon</h2>
+          <button type="button" id="ford-carbon-toggle" class="ford-acc-item">
+            <span class="ford-acc-check" aria-hidden="true"></span>
+            <span class="ford-acc-meta">
+              <strong>Enhanced carbon</strong>
+              <span>$2,450</span>
+            </span>
+          </button>
+          <h2 class="ford-section-title ford-section-spaced">Suspension</h2>
+          <div id="ford-suspension-strip" class="ford-color-strip" role="listbox" aria-label="Suspension color"></div>
+          <h2 class="ford-section-title ford-section-spaced">Lift</h2>
+          <div id="ford-lift-strip" class="ford-finish-strip" role="listbox" aria-label="Suspension lift"></div>
+        </div>
+
+        <div data-panel="body" class="ford-panel-section hidden">
+          <h2 class="ford-section-title">Body parts</h2>
+          <div id="ford-body-list" class="ford-acc-list"></div>
+        </div>
+
+        <div data-panel="interior" class="ford-panel-section hidden">
+          <h2 class="ford-section-title">Leather</h2>
+          <div id="ford-leather-strip" class="ford-color-strip" role="listbox" aria-label="Leather color"></div>
+        </div>
+
+        <div data-panel="views" class="ford-panel-section hidden">
+          <h2 class="ford-section-title">Camera</h2>
+          <p class="ford-hint">Orbit freely anytime. Use these only when you want a preset angle.</p>
+          <div id="ford-view-strip" class="ford-view-strip"></div>
+        </div>
+      </aside>
+
+      <button
+        type="button"
+        id="ford-panel-expand"
+        class="ford-panel-fab"
+        aria-label="Open options"
+        aria-expanded="false"
+        title="Options"
+      >
+        Options
+      </button>
+
+      <button
+        type="button"
+        id="ford-price-fab"
+        class="ford-price-fab"
+        aria-label="Open your build"
+        aria-expanded="false"
+        title="Your build"
+      >
+        <span class="ford-price-fab-label">Build</span>
+        <strong id="ford-price-fab-total">$0</strong>
+      </button>
+
+      <footer class="ford-price-bar collapsed" id="ford-price-bar" aria-hidden="true">
+        <button type="button" id="ford-price-toggle" class="ford-price-main" aria-expanded="false">
+          <span class="ford-price-label">Your build</span>
+          <strong id="ford-price-total">$0</strong>
+          <span class="ford-price-chevron" aria-hidden="true">▴</span>
+        </button>
+        <div id="ford-price-breakdown" class="ford-price-breakdown hidden"></div>
+        <div class="ford-price-actions">
+          <button type="button" id="ford-review-btn" class="ford-primary-btn">Review</button>
+          <button
+            type="button"
+            id="ford-price-collapse"
+            class="ford-icon-btn"
+            aria-label="Collapse build bar"
+            title="Collapse"
+          >
+            ▾
+          </button>
+        </div>
+      </footer>
+
+      <div id="ford-review" class="ford-review hidden" role="dialog" aria-modal="true" aria-labelledby="ford-review-title">
+        <div class="ford-review-card">
+          <h2 id="ford-review-title">Your configuration</h2>
+          <div id="ford-review-body" class="ford-review-body"></div>
+          <div class="ford-review-actions">
+            <button type="button" id="ford-review-reset" class="ford-ghost-btn">Start over</button>
+            <button type="button" id="ford-review-close" class="ford-primary-btn">Keep building</button>
+          </div>
+        </div>
+      </div>
+
+      <footer class="ford-site-footer">
+        <p class="ford-disclaimer">
+          Unofficial playground demo — not affiliated with Ford Motor Company.
+        </p>
+      </footer>
+
+      <button type="button" id="ford-mobile-panel-btn" class="ford-mobile-fab" aria-label="Open options">
+        Options
+      </button>
+    </div>
+    <script type="module" src="../apps/v2/src/main.js"></script>
+  </body>
+</html>

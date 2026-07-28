@@ -1,0 +1,1005 @@
+:root {
+  --ford-bg: #1a1b1e;
+  --ford-scene-bg: #141518;
+  --ford-canvas-bottom-inset: 92px;
+  --ford-panel: rgba(22, 23, 26, 0.92);
+  --ford-surface: #24262b;
+  --ford-border: rgba(255, 255, 255, 0.08);
+  --ford-text: #f2efe8;
+  --ford-muted: #9a958c;
+  --ford-accent: #e85d04;
+  --ford-accent-hot: #f48c06;
+  --ford-danger: #c45c4a;
+  --ford-font: 'Noto Sans', system-ui, sans-serif;
+  --ford-display: 'Barlow Condensed', 'Noto Sans', sans-serif;
+  --ford-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ford-bg);
+  color: var(--ford-text);
+  font-family: var(--ford-font);
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+
+#ford-app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--ford-scene-bg);
+}
+
+#ford-canvas {
+  display: block;
+  width: 100%;
+  height: calc(100% - var(--ford-canvas-bottom-inset));
+  touch-action: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Loading */
+.ford-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse at 50% 30%, #2a2c32 0%, transparent 55%),
+    linear-gradient(160deg, #121316 0%, #1a1b1e 50%, #0e0f11 100%);
+  transition: opacity 0.4s ease;
+}
+
+.ford-loading.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ford-loading-inner {
+  text-align: center;
+  min-width: min(320px, 86vw);
+}
+
+.ford-loading-mark {
+  font-family: var(--ford-display);
+  font-weight: 700;
+  font-size: clamp(2.4rem, 8vw, 3.5rem);
+  letter-spacing: 0.08em;
+  color: var(--ford-accent);
+  line-height: 1;
+}
+
+.ford-loading-sub {
+  margin: 8px 0 28px;
+  color: var(--ford-muted);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+}
+
+.ford-loading-bar {
+  height: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.ford-loading-bar span {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--ford-accent);
+  transition: width 0.25s ease;
+}
+
+/* Chrome */
+.ford-chrome {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: 16px;
+  padding: 16px 20px;
+  pointer-events: none;
+}
+
+.ford-chrome>* {
+  pointer-events: auto;
+}
+
+.ford-ns-brand {
+  grid-column: 1;
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 1.35rem;
+  color: var(--ford-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.ford-ns-brand img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.ford-brand {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.ford-brand-mark {
+  font-family: var(--ford-display);
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: 0.12em;
+  color: var(--ford-accent);
+  line-height: 1;
+}
+
+.ford-brand-model {
+  margin-top: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ford-muted);
+}
+
+.ford-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 4px;
+}
+
+.ford-version-badge {
+  display: inline-block;
+  margin-left: 0;
+  padding: 0.12rem 0.4rem;
+  border: 1px solid var(--ford-border);
+  border-radius: 3px;
+  font-family: var(--ford-font);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ford-accent-hot);
+  vertical-align: middle;
+}
+
+.ford-ghost-btn {
+  border: 1px solid var(--ford-border);
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(8px);
+  color: var(--ford-text);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.ford-chrome-actions {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.ford-share-btn[hidden] {
+  display: none !important;
+}
+
+.ford-ghost-btn:hover:not(:disabled) {
+  border-color: var(--ford-accent);
+  background: rgba(232, 93, 4, 0.12);
+}
+
+.ford-ghost-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ford-primary-btn {
+  border: none;
+  background: var(--ford-accent);
+  color: #1a1008;
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 10px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.ford-primary-btn:hover {
+  background: var(--ford-accent-hot);
+}
+
+/* Icon buttons */
+.ford-icon-btn {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ford-border);
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--ford-muted);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.ford-icon-btn:hover {
+  border-color: var(--ford-accent);
+  color: var(--ford-accent);
+  background: rgba(232, 93, 4, 0.12);
+}
+
+/* Side panel */
+.ford-panel {
+  position: absolute;
+  top: 72px;
+  left: 16px;
+  bottom: 100px;
+  width: min(320px, calc(100vw - 32px));
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 18px;
+  background: var(--ford-panel);
+  border: 1px solid var(--ford-border);
+  border-radius: 12px;
+  box-shadow: var(--ford-shadow);
+  backdrop-filter: blur(16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.ford-panel.collapsed {
+  display: none;
+}
+
+.ford-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -4px 0 0;
+}
+
+.ford-panel-header-label {
+  font-family: var(--ford-display);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ford-muted);
+}
+
+.ford-panel-fab {
+  position: absolute;
+  top: 72px;
+  left: 16px;
+  z-index: 11;
+  border: 1px solid var(--ford-border);
+  background: var(--ford-panel);
+  color: var(--ford-text);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 10px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  box-shadow: var(--ford-shadow);
+  transition: border-color 0.15s, background 0.15s, opacity 0.2s ease, transform 0.2s ease;
+}
+
+.ford-panel-fab:hover {
+  border-color: var(--ford-accent);
+  background: rgba(232, 93, 4, 0.12);
+}
+
+.ford-section-title {
+  margin: 0 0 12px;
+  font-family: var(--ford-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ford-muted);
+}
+
+.ford-section-spaced {
+  margin-top: 18px;
+}
+
+.ford-hint {
+  margin: 0 0 12px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--ford-muted);
+}
+
+.ford-panel-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 4px;
+  padding: 3px;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 8px;
+}
+
+.ford-panel-tab {
+  flex: 1 1 auto;
+  min-width: calc(33% - 4px);
+  border: none;
+  background: transparent;
+  color: var(--ford-muted);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 8px 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.ford-panel-tab.active {
+  background: var(--ford-surface);
+  color: var(--ford-accent);
+}
+
+.ford-view-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ford-view-btn {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--ford-border);
+  border-radius: 8px;
+  background: var(--ford-surface);
+  color: var(--ford-text);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.ford-view-btn:hover {
+  border-color: var(--ford-accent);
+  background: rgba(232, 93, 4, 0.1);
+}
+
+.ford-swatch-compact {
+  padding: 8px 10px;
+}
+
+.ford-swatch-compact .ford-swatch-dot {
+  width: 22px;
+  height: 22px;
+}
+
+.ford-swatch[data-stock='1'] .ford-swatch-dot {
+  background: repeating-linear-gradient(45deg,
+      #555,
+      #555 3px,
+      #777 3px,
+      #777 6px);
+}
+
+.ford-color-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ford-swatch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--ford-surface);
+  color: var(--ford-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.ford-swatch:hover {
+  border-color: rgba(232, 93, 4, 0.35);
+}
+
+.ford-swatch.active {
+  border-color: var(--ford-accent);
+  background: rgba(232, 93, 4, 0.1);
+}
+
+.ford-swatch-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--swatch);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.3);
+  flex-shrink: 0;
+}
+
+.ford-swatch-label {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.ford-finish-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ford-finish {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--ford-surface);
+  color: var(--ford-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.ford-finish:hover {
+  border-color: rgba(232, 93, 4, 0.35);
+}
+
+.ford-finish.active {
+  border-color: var(--ford-accent);
+  background: rgba(232, 93, 4, 0.1);
+}
+
+.ford-finish-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.ford-finish-price {
+  font-size: 0.78rem;
+  color: var(--ford-muted);
+}
+
+.ford-acc-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 10px;
+  padding: 3px;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 8px;
+}
+
+.ford-tab {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--ford-muted);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 8px 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.ford-tab.active {
+  background: var(--ford-surface);
+  color: var(--ford-accent);
+}
+
+.ford-acc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ford-acc-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--ford-border);
+  border-radius: 8px;
+  background: var(--ford-surface);
+  color: var(--ford-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.ford-acc-item:hover {
+  border-color: rgba(232, 93, 4, 0.4);
+}
+
+.ford-acc-item.selected {
+  border-color: var(--ford-accent);
+  background: rgba(232, 93, 4, 0.12);
+}
+
+.ford-acc-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  border: 1px solid var(--ford-border);
+  display: grid;
+  place-items: center;
+  font-size: 0.75rem;
+  color: var(--ford-accent);
+  flex-shrink: 0;
+}
+
+.ford-acc-item.selected .ford-acc-check {
+  border-color: var(--ford-accent);
+  background: rgba(232, 93, 4, 0.2);
+}
+
+.ford-acc-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ford-acc-meta strong {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.ford-acc-meta span {
+  font-size: 0.8rem;
+  color: var(--ford-muted);
+}
+
+/* Price bar */
+.ford-price-fab {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  min-width: 88px;
+  padding: 12px 16px;
+  border: 1px solid var(--ford-border);
+  background: var(--ford-panel);
+  color: var(--ford-text);
+  font: inherit;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: var(--ford-shadow);
+  backdrop-filter: blur(16px);
+  text-align: right;
+  transition: border-color 0.15s, background 0.15s, opacity 0.2s ease, transform 0.2s ease;
+}
+
+.ford-price-fab:hover {
+  border-color: var(--ford-accent);
+  background: rgba(232, 93, 4, 0.12);
+}
+
+.ford-price-fab.hidden {
+  display: none !important;
+}
+
+.ford-price-fab-label {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ford-muted);
+}
+
+.ford-price-fab strong {
+  font-family: var(--ford-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+}
+
+.ford-price-bar {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 12;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--ford-panel);
+  border: 1px solid var(--ford-border);
+  border-radius: 12px;
+  box-shadow: var(--ford-shadow);
+  backdrop-filter: blur(16px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.ford-price-bar.collapsed {
+  display: none;
+}
+
+.ford-price-main {
+  flex: 1;
+  min-width: 160px;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  border: none;
+  background: transparent;
+  color: var(--ford-text);
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  padding: 4px 0;
+}
+
+.ford-price-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ford-muted);
+}
+
+.ford-price-main strong {
+  font-family: var(--ford-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.ford-price-chevron {
+  margin-left: auto;
+  color: var(--ford-muted);
+  font-size: 0.7rem;
+}
+
+.ford-price-breakdown {
+  width: 100%;
+  order: 3;
+  padding-top: 8px;
+  border-top: 1px solid var(--ford-border);
+}
+
+.ford-bd-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 0;
+  font-size: 0.85rem;
+  color: var(--ford-muted);
+}
+
+.ford-bd-row.total {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ford-border);
+  color: var(--ford-text);
+  font-weight: 700;
+}
+
+.ford-price-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Review modal */
+.ford-review {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+}
+
+.ford-review-card {
+  width: min(420px, 100%);
+  max-height: min(80vh, 640px);
+  overflow-y: auto;
+  padding: 28px 24px;
+  background: #1e2024;
+  border: 1px solid var(--ford-border);
+  border-radius: 14px;
+  box-shadow: var(--ford-shadow);
+}
+
+.ford-review-card h2 {
+  margin: 0 0 8px;
+  font-family: var(--ford-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ford-accent);
+}
+
+.ford-review-model {
+  margin: 0 0 16px;
+  color: var(--ford-muted);
+  font-size: 0.9rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.ford-review-dl {
+  margin: 0 0 20px;
+}
+
+.ford-review-dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--ford-border);
+}
+
+.ford-review-dl dt {
+  color: var(--ford-muted);
+  font-size: 0.85rem;
+}
+
+.ford-review-dl dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.ford-review-card h3 {
+  margin: 0 0 8px;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ford-muted);
+}
+
+.ford-review-list {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
+}
+
+.ford-review-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--ford-border);
+  font-size: 0.9rem;
+}
+
+.ford-review-list li.muted {
+  color: var(--ford-muted);
+  justify-content: flex-start;
+}
+
+.ford-review-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 0 24px;
+  font-size: 1rem;
+}
+
+.ford-review-total strong {
+  font-family: var(--ford-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.ford-review-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.ford-site-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: 0 20px 12px;
+  pointer-events: none;
+}
+
+.ford-disclaimer {
+  margin: 0;
+  max-width: min(420px, 70vw);
+  text-align: left;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--ford-accent-hot);
+  pointer-events: none;
+}
+
+#ford-app:has(.ford-price-bar.collapsed) .ford-panel:not(.collapsed) {
+  bottom: 72px;
+}
+
+.ford-mobile-fab {
+  display: none;
+  position: absolute;
+  top: 72px;
+  right: 16px;
+  z-index: 11;
+  border: 1px solid var(--ford-border);
+  background: var(--ford-panel);
+  color: var(--ford-text);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 10px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  box-shadow: var(--ford-shadow);
+}
+
+@media (max-width: 720px) {
+  :root {
+    --ford-canvas-bottom-inset: 80px;
+  }
+
+  .ford-panel {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: 48vh;
+    border-radius: 16px 16px 0 0;
+    transform: translateY(110%);
+    transition: transform 0.28s ease;
+    z-index: 20;
+  }
+
+  .ford-panel.collapsed {
+    display: flex;
+  }
+
+  .ford-panel.open {
+    transform: translateY(0);
+  }
+
+  .ford-panel-header {
+    display: none;
+  }
+
+  .ford-panel-fab {
+    display: none !important;
+  }
+
+  .ford-mobile-fab {
+    display: block;
+  }
+
+  .ford-price-bar {
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+  }
+
+  .ford-price-fab {
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .ford-ns-brand {
+    font-size: 0.75rem;
+    gap: 6px;
+  }
+
+  .ford-ns-brand img {
+    width: 18px;
+    height: 18px;
+  }
+
+  .ford-ns-brand span {
+    max-width: 72px;
+    line-height: 1.15;
+  }
+
+  .ford-disclaimer {
+    font-size: 0.68rem;
+  }
+
+  .ford-brand-mark {
+    font-size: 1.1rem;
+  }
+
+  .ford-chrome {
+    padding: 12px;
+  }
+
+  .ford-chrome-actions {
+    gap: 6px;
+    max-width: 100%;
+  }
+
+  .ford-chrome-actions .ford-ghost-btn {
+    padding: 7px 10px;
+    font-size: 0.78rem;
+  }
+
+  #ford-app:has(.ford-price-bar.collapsed) .ford-panel:not(.collapsed) {
+    bottom: 0;
+  }
+}

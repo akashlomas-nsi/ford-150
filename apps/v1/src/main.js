@@ -155,17 +155,56 @@ async function boot() {
     },
   });
 
+  const saveBtn = document.getElementById('ford-save');
+  const resumeBtn = document.getElementById('ford-resume');
+  const clearDraftBtn = document.getElementById('ford-clear-draft');
+
+  const syncDraftButtons = () => {
+    const has = store.hasDraft();
+    if (resumeBtn) resumeBtn.disabled = !has;
+    if (clearDraftBtn) clearDraftBtn.disabled = !has;
+  };
+  syncDraftButtons();
+
+  const flashBtn = (btn, message, ms = 1600) => {
+    if (!btn) return;
+    const prev = btn.textContent;
+    btn.textContent = message;
+    setTimeout(() => {
+      btn.textContent = prev;
+    }, ms);
+  };
+
+  saveBtn?.addEventListener('click', () => {
+    try {
+      store.saveDraft();
+      syncDraftButtons();
+      flashBtn(saveBtn, 'Saved!');
+    } catch {
+      flashBtn(saveBtn, 'Save failed');
+    }
+  });
+
+  resumeBtn?.addEventListener('click', () => {
+    if (!store.loadDraft()) {
+      flashBtn(resumeBtn, 'Nothing saved');
+      syncDraftButtons();
+      return;
+    }
+    flashBtn(resumeBtn, 'Restored!');
+  });
+
+  clearDraftBtn?.addEventListener('click', () => {
+    store.clearDraft();
+    syncDraftButtons();
+    flashBtn(clearDraftBtn, 'Cleared!');
+  });
+
   document.getElementById('ford-share')?.addEventListener('click', async () => {
     const btn = document.getElementById('ford-share');
     try {
       await store.copyShareUrl();
-      if (btn) {
-        const prev = btn.textContent;
-        btn.textContent = 'Copied!';
-        setTimeout(() => {
-          btn.textContent = prev;
-        }, 1600);
-      }
+      flashBtn(btn, 'Copied!');
     } catch {
       store.applyToUrl();
       if (btn) btn.textContent = 'Link updated';
